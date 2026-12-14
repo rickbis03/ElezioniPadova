@@ -11,6 +11,24 @@ export default defineConfig(({ command }) => ({
       overlay: true,
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("leaflet")) return "leaflet";
+          if (id.includes("@radix-ui")) return "radix";
+          if (
+            id.includes("react-dom") ||
+            id.includes("react-router") ||
+            id.includes("scheduler") ||
+            /[\\/]react[\\/]/.test(id)
+          ) return "react-vendor";
+          if (id.includes("papaparse")) return "papaparse";
+        },
+      },
+    },
+  },
   plugins: [react()],
   resolve: {
     alias: {

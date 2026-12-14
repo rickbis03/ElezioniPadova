@@ -184,7 +184,7 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 ## Lavoro pendente (aggiornato 14/12/2026)
 1. **Piano Mobile** — fatto il 14/12/2026 (drawer, bottom sheet, touch, safe-area, PWA). Vedi sezione dedicata in fondo.
 2. **Git + deploy** — fatto: commit `0b304e0` su `main`, repo pubblico `rickbis03/ElezioniPadova`, Pages attivo con `build_type=workflow`. URL https://rickbis03.github.io/ElezioniPadova/ verificato HTTP 200; workflow `Deploy to GitHub Pages` completato (build 1m14s + deploy 9s). Nota: GitHub avvisa che Node 20 è deprecato e le action vengono forzate su Node 24 (warning benigno, da aggiornare in `deploy.yml` se serve).
-3. Opt: code-splitting (chunk JS 523 KB > soglia warning Vite), rewrite README se serve.
+3. Code-splitting fatto il 14/12/2026 (`manualChunks` in `vite.config.ts`): leaflet, radix, react-vendor, papaparse separati. Nessun chunk >500 KB, nessun warning. README aggiornato.
 
 ## Sessione 14/12/2026 — restyling UI/UX
 - Restyling "dashboard moderna" (solo frontend, nessuna logica toccata): design token slate/indigo, DM Sans finalmente applicato, radius 12px, tipografia 11–28px, controlli 40px, icone Chevron/X con `aria-expanded`, skeleton/empty/error state, legenda e tooltip mappa con classi CSS condivise, selezione indigo.
@@ -201,9 +201,14 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - **Fix z-index (stessa data)**: i pani Leaflet hanno z-index 400 e i controlli 1000; con `<main>` solo `relative` (nessun contesto di stacking) coprivano barra mobile/drawer/bottom sheet → la mappa si vedeva ma non i pulsanti. Ora `<main>` ha `z-0` e la barra flottante è sorella di main: barra `z-40`, backdrop `z-50`, bottom sheet `z-[55]`, drawer `z-[60]`. Non togliere `z-0` da main.
 - **Fix select/tooltip (stessa data)**: Radix renderizza `SelectContent` e `TooltipContent` in un portal su `document.body` con `z-50` → finivano sotto il drawer (`z-[60]`), quindi la selezione del Quartiere sembrava non funzionare su mobile. Portati a `z-[80]` in `src/components/ui/select.tsx` e `tooltip.tsx`. Qualsiasi nuovo componente Radix con portal deve stare sopra `z-[60]`.
 
+## Sessione 14/12/2026 — code-splitting
+- `vite.config.ts`: `build.rollupOptions.output.manualChunks` separa `leaflet` (include react-leaflet/@react-leaflet), `@radix-ui`, React/ReactDOM/Router/scheduler in `react-vendor`, `papaparse`. Nessun catch-all `vendor`: generava un ciclo `vendor -> react-vendor -> vendor`.
+- Build senza warning (>500 KB e circolari). Verificato a runtime con Chrome headless su build servita sotto `/ElezioniPadova/`: tutti gli asset 200, DOM con mappa/classifica/dati caricati.
+- `public/sw.js` funziona invariato: i nuovi chunk hashed vengono cache-first al primo caricamento.
+
 ## Note operative
 - `node_modules` presente (build offline ok).
 - pandas 3.0.6 installato globalmente (serve per `motore.py`).
 - Porto 8080 a volte occupato da altro Vite → dev parte su 8081.
 - Nessun `.env`/API key nel progetto.
-- Build output: ~526 KB JS (gzipped ~164 KB), ~48 KB CSS.
+- Build output (dopo code-splitting): index 110 KB, react-vendor 181 KB, leaflet 152 KB, radix 82 KB, papaparse 19 KB; CSS 33 KB + 15 KB Leaflet. Nessun chunk >500 KB.

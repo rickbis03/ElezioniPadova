@@ -198,6 +198,7 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - `index.css`: safe-area, touch target 36px per zoom, legenda compatta, tooltip max-width 200px.
 - PWA: `public/manifest.json` con path relativi (funziona in dev `/` e prod `/ElezioniPadova/`), icone PNG 192/512/apple-touch generate con Pillow, `public/sw.js` (cache-first asset, network-first navigazioni, stale-while-revalidate per CSV/geojson, mai cache di tile OSM o sw.js), registrato in `main.tsx` solo se `import.meta.env.PROD`.
 - Verifica: lint 0 errori (3 warning noti), typecheck OK, 24/24 test, build OK (526 KB JS, 48 KB CSS); `%BASE_URL%` correttamente sostituito in `dist/index.html`.
+- **Fix z-index (stessa data)**: i pani Leaflet hanno z-index 400 e i controlli 1000; con `<main>` solo `relative` (nessun contesto di stacking) coprivano barra mobile/drawer/bottom sheet → la mappa si vedeva ma non i pulsanti. Ora `<main>` ha `z-0` e la barra flottante è sorella di main: barra `z-40`, backdrop `z-50`, bottom sheet `z-[55]`, drawer `z-[60]`. Non togliere `z-0` da main.
 
 ## Note operative
 - `node_modules` presente (build offline ok).

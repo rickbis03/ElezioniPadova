@@ -113,12 +113,12 @@ export default function Index() {
           type="button"
           aria-label="Chiudi menu filtri"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[2px] md:hidden"
         />
       )}
 
       <div
-        className={`fixed bottom-0 left-0 top-0 z-50 w-72 max-w-[85vw] shrink-0 transform shadow-xl transition-transform duration-300 ease-out md:static md:z-auto md:w-72 md:max-w-none md:translate-x-0 md:shadow-none ${
+        className={`fixed bottom-0 left-0 top-0 z-[60] w-72 max-w-[85vw] shrink-0 transform shadow-xl transition-transform duration-300 ease-out md:static md:z-auto md:w-72 md:max-w-none md:translate-x-0 md:shadow-none ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -140,7 +140,7 @@ export default function Index() {
         />
       </div>
 
-      <main className="relative min-w-0 flex-1">
+      <main className="relative z-0 min-w-0 flex-1">
         {loading ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6">
             <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" />
@@ -168,28 +168,29 @@ export default function Index() {
           />
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Apri menu filtri"
-            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card/95 text-foreground shadow-md backdrop-blur transition-colors hover:bg-accent"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setAsideOpen(true)}
-            className="pointer-events-auto flex h-11 items-center gap-2 rounded-xl border border-border bg-card/95 px-4 text-sm font-semibold text-foreground shadow-md backdrop-blur transition-colors hover:bg-accent"
-          >
-            <ListOrdered className="h-4 w-4" />
-            {selectedSection ? `Sez. ${cleanInt(selectedSection)}` : "Classifica"}
-          </button>
-        </div>
       </main>
 
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          aria-label="Apri menu filtri"
+          className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card/95 text-foreground shadow-md backdrop-blur transition-colors hover:bg-accent"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setAsideOpen(true)}
+          className="pointer-events-auto flex h-11 items-center gap-2 rounded-xl border border-border bg-card/95 px-4 text-sm font-semibold text-foreground shadow-md backdrop-blur transition-colors hover:bg-accent"
+        >
+          <ListOrdered className="h-4 w-4" />
+          {selectedSection ? `Sez. ${cleanInt(selectedSection)}` : "Classifica"}
+        </button>
+      </div>
+
       <aside
-        className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[78dvh] flex-col rounded-t-2xl border-t border-border bg-card shadow-[0_-8px_30px_rgba(15,23,42,0.15)] transition-transform duration-300 ease-out md:static md:z-auto md:h-screen md:max-h-none md:w-80 md:translate-y-0 md:rounded-none md:border-l md:border-t-0 md:shadow-none pb-[env(safe-area-inset-bottom)] md:pb-0 ${
+        className={`fixed inset-x-0 bottom-0 z-[55] flex max-h-[78dvh] flex-col rounded-t-2xl border-t border-border bg-card shadow-[0_-8px_30px_rgba(15,23,42,0.15)] transition-transform duration-300 ease-out md:static md:z-auto md:h-screen md:max-h-none md:w-80 md:translate-y-0 md:rounded-none md:border-l md:border-t-0 md:shadow-none pb-[env(safe-area-inset-bottom)] md:pb-0 ${
           asideOpen ? "translate-y-0" : "translate-y-full"
         }`}
       >

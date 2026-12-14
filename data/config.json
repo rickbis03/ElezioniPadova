@@ -1,0 +1,34 @@
+{
+  "output": "../public/database_sezioni_chirurgico.csv",
+  "files": {
+    "voti_comunali.csv.csv": {
+      "tipo": "liste",
+      "elezione": "Comunali 2022"
+    },
+    "voti_regionali2020.csv.csv": {
+      "tipo": "liste",
+      "elezione": "Regionali 2020"
+    },
+    "voti_preferenze_comune2017.csv.csv": {
+      "tipo": "preferenze",
+      "elezione": "Pref. Comunali 2017"
+    },
+    "voti_preferenze_comune2022.csv.csv": {
+      "tipo": "preferenze",
+      "elezione": "Pref. Comunali 2022"
+    },
+    "voti_preferenze_regionali2020.csv.csv": {
+      "tipo": "preferenze",
+      "elezione": "Pref. Regionali 2020"
+    },
+    "voti_preferenze_regionali2025.csv.csv": {
+      "tipo": "preferenze",
+      "elezione": "Pref. Regionali 2025"
+    }
+  },
+  "colonne_da_ignorare": [
+    "SEZIONE", "QUARTIERE", "TOTALE", "MASCHI", "FEMMINE", "TOTALI",
+    "BIANCHE", "NULLE", "VALIDI", "NUMERO_SEZIONE", "NOME_LISTA",
+    "COGNOME_CANDIDATO", "NOME_CANDIDATO"
+  ]
+}

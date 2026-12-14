@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 243 75% 59%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 214 32% 95%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 243 75% 59%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:focus-visible,
+  [role="button"]:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+  ::selection {
+    @apply bg-primary/20 text-foreground;
+  }
+}
+
+/* Scrollbar sottile e coerente */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(214 32% 85%) transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: hsl(214 32% 85%);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: hsl(214 20% 74%);
+  background-clip: content-box;
+}
+
+/* Leaflet — controlli coerenti col design system */
+.leaflet-container {
+  font-family: inherit;
+  font-size: 13px;
+  background: #f1f5f9;
+}
+.leaflet-control-zoom {
+  margin: 16px !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+}
+.leaflet-control-zoom a {
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+  font-size: 17px !important;
+  color: hsl(var(--foreground)) !important;
+  background: #fff !important;
+  border-bottom-color: hsl(var(--border)) !important;
+}
+.leaflet-control-zoom a:hover {
+  background: hsl(var(--accent)) !important;
+}
+.leaflet-control-attribution {
+  font-size: 10px !important;
+  background: rgba(255, 255, 255, 0.8) !important;
+}
+
+/* Basemap in bianco e nero */
+.leaflet-tile-pane {
+  filter: grayscale(100%);
+}
+
+/* Legenda mappa */
+.map-legend {
+  margin: 16px !important;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid hsl(var(--border));
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  color: hsl(var(--foreground));
+}
+.map-legend-title {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: hsl(var(--muted-foreground));
+}
+.map-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.map-legend-swatch {
+  flex: none;
+  width: 20px;
+  height: 12px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 3px;
+}
+.map-legend-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tooltip sezioni */
+.map-tooltip {
+  padding: 8px 10px !important;
+  background: #fff !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12) !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  color: hsl(var(--foreground)) !important;
+}
+.leaflet-tooltip-top.map-tooltip::before {
+  border-top-color: #fff !important;
+}
+.map-tooltip-title {
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.map-tooltip-row {
+  line-height: 1.5;
+  color: hsl(var(--muted-foreground));
+}
+.map-tooltip-row b {
+  color: hsl(var(--foreground));
+}
+
+/* Print / PDF styles */
+@media print {
+  aside, .leaflet-control-zoom, .leaflet-control-attribution,
+  .absolute, nav, [class*="sidebar"] { display: none !important; }
+  main { width: 100% !important; position: static !important; }
+  .leaflet-container { width: 100% !important; height: 60vh !important; }
+  body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  * { box-shadow: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

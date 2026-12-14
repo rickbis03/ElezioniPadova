@@ -181,7 +181,7 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 
 ## Lavoro pendente (aggiornato 14/12/2026)
 1. **Piano Mobile** (vedi sopra) — non iniziato: zero classi responsive, nessun drawer/bottom sheet/PWA. Esiste già `src/hooks/use-mobile.tsx` (shadcn, inutilizzato) da riadattare.
-2. **Git + deploy** — fatto: primo commit su `main` e repo pubblico `rickbis03/ElezioniPadova` creato e pushato. Verificare che in Settings → Pages la source sia "GitHub Actions".
+2. **Git + deploy** — fatto: commit `0b304e0` su `main`, repo pubblico `rickbis03/ElezioniPadova`, Pages attivo con `build_type=workflow`. URL https://rickbis03.github.io/ElezioniPadova/ verificato HTTP 200; workflow `Deploy to GitHub Pages` completato (build 1m14s + deploy 9s). Nota: GitHub avvisa che Node 20 è deprecato e le action vengono forzate su Node 24 (warning benigno, da aggiornare in `deploy.yml` se serve).
 3. Opt: code-splitting (chunk JS 523 KB > soglia warning Vite), rewrite README se serve.
 
 ## Sessione 14/12/2026 — restyling UI/UX

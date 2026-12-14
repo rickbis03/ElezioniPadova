@@ -171,6 +171,26 @@
   color: hsl(var(--foreground));
 }
 
+/* Mobile: touch target più grandi e legenda compatta */
+@media (max-width: 767px) {
+  .leaflet-control-zoom {
+    margin: 12px !important;
+  }
+  .leaflet-control-zoom a {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+  }
+  .map-legend {
+    margin: 12px !important;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  .map-tooltip {
+    max-width: 200px;
+  }
+}
+
 /* Print / PDF styles */
 @media print {
   aside, .leaflet-control-zoom, .leaflet-control-attribution,

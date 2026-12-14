@@ -1,5 +1,5 @@
 import { useRef, useMemo, useState } from "react";
-import { Upload, BarChart3, Download, ChevronDown, ChevronRight, AlertCircle } from "lucide-react";
+import { Upload, BarChart3, Download, ChevronDown, ChevronRight, AlertCircle, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -25,13 +25,14 @@ interface Props {
   totalA: number;
   totalB: number;
   quartiereLabel?: string | null;
+  onClose?: () => void;
 }
 
 export default function AppSidebar({
   data, onDataLoad, quartiere, onQuartiereChange,
   filterA, onFilterAChange, filterB, onFilterBChange,
   comparisonMode, onComparisonModeChange,
-  totalA, totalB, quartiereLabel,
+  totalA, totalB, quartiereLabel, onClose,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [collapsedFiltersA, setCollapsedFiltersA] = useState(false);
@@ -140,16 +141,26 @@ export default function AppSidebar({
   };
 
   return (
-    <aside className="w-72 shrink-0 flex flex-col h-screen bg-card border-r border-border overflow-y-auto">
-      <div className="p-5 border-b border-border bg-gradient-to-b from-primary/[0.04] to-transparent">
+    <aside className="flex h-full w-full shrink-0 flex-col overflow-y-auto border-r border-border bg-card">
+      <div className="border-b border-border bg-gradient-to-b from-primary/[0.04] to-transparent p-5 pt-[calc(1.25rem+env(safe-area-inset-top))] md:pt-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <BarChart3 className="h-5 w-5" />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h1 className="text-base font-bold tracking-tight text-foreground">Elezioni Padova</h1>
             <p className="text-xs text-muted-foreground">Dashboard analisi elettorale</p>
           </div>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Chiudi menu filtri"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
       </div>
 

@@ -18,12 +18,13 @@ interface Props {
   maxVoti: number;
   rawDeltaMap: Map<number, number>;
   maxAbsRaw: number;
+  isMobile: boolean;
 }
 
 function MapEffects({
   geoData, data, quartiere, selectedSezione, onSectionClick,
   aggA, aggB, comparisonMode,
-  maxVoti, rawDeltaMap, maxAbsRaw,
+  maxVoti, rawDeltaMap, maxAbsRaw, isMobile,
 }: {
   geoData: GeoJSON.FeatureCollection | null;
   data: ElectionRow[];
@@ -36,6 +37,7 @@ function MapEffects({
   maxVoti: number;
   rawDeltaMap: Map<number, number>;
   maxAbsRaw: number;
+  isMobile: boolean;
 }) {
   const map = useMap();
   const selectedRef = useRef<number | null>(null);
@@ -56,12 +58,12 @@ function MapEffects({
   const maxAbsDelta = maxAbsRaw;
 
   useEffect(() => {
-    if (zoomRef.current) return;
-    zoomRef.current = L.control.zoom({ position: "topleft" }).addTo(map);
+    if (zoomRef.current) map.removeControl(zoomRef.current);
+    zoomRef.current = L.control.zoom({ position: isMobile ? "bottomright" : "topleft" }).addTo(map);
     return () => {
       if (zoomRef.current) { map.removeControl(zoomRef.current); zoomRef.current = null; }
     };
-  }, [map]);
+  }, [map, isMobile]);
 
   useEffect(() => {
     if (!comuneBounds) return;
@@ -95,7 +97,7 @@ function MapEffects({
 
   useEffect(() => {
     if (legendRef.current) { map.removeControl(legendRef.current); legendRef.current = null; }
-    const legend = new L.Control({ position: "bottomright" });
+    const legend = new L.Control({ position: isMobile ? "bottomleft" : "bottomright" });
     legend.onAdd = () => {
       const div = L.DomUtil.create("div", "map-legend");
       if (comparisonMode) {
@@ -119,7 +121,7 @@ function MapEffects({
     legendRef.current = legend;
     legend.addTo(map);
     return () => { if (legendRef.current) { map.removeControl(legendRef.current); legendRef.current = null; } };
-  }, [map, comparisonMode, maxVoti, maxAbsRaw]);
+  }, [map, comparisonMode, maxVoti, maxAbsRaw, isMobile]);
 
   useEffect(() => {
     selectedRef.current = selectedSezione;
@@ -146,6 +148,7 @@ function MapEffects({
 
           (lyr as L.Polygon).on({
             mouseover: () => {
+              if (!window.matchMedia("(hover: hover)").matches) return;
               if (selectedRef.current !== null) return;
               (lyr as L.Polygon).setStyle({ weight: 2, color: "hsl(243,75%,59%)", fillOpacity: 0.9 });
               (lyr as L.Polygon).bringToFront();
@@ -161,7 +164,7 @@ function MapEffects({
               } else {
                 selectedRef.current = sez;
                 (lyr as L.Polygon).setStyle(styleRef.current(sez, true));
-                map.fitBounds((lyr as L.Polygon).getBounds(), { padding: [80, 80], maxZoom: 16 });
+                map.fitBounds((lyr as L.Polygon).getBounds(), { padding: isMobile ? [40, 40] : [80, 80], maxZoom: 16 });
                 onSectionClick?.(sez);
               }
             },
@@ -203,7 +206,7 @@ function MapEffects({
 
       layer.bindTooltip(tooltipHtml, { sticky: true, className: "map-tooltip", direction: "top", offset: [0, -10] });
     });
-  }, [geoData, map, selectedSezione, aggA, aggB, comparisonMode, maxVoti, rawDeltaMap, maxAbsRaw, activeDelta, maxAbsDelta, onSectionClick]);
+  }, [geoData, map, selectedSezione, aggA, aggB, comparisonMode, maxVoti, rawDeltaMap, maxAbsRaw, activeDelta, maxAbsDelta, onSectionClick, isMobile]);
 
   return null;
 }
@@ -211,7 +214,7 @@ function MapEffects({
 export default function ElectionMap({
   data, geoData, comparisonMode, quartiere, selectedSezione,
   onSectionClick, aggA, aggB, maxVoti,
-  rawDeltaMap, maxAbsRaw,
+  rawDeltaMap, maxAbsRaw, isMobile,
 }: Props) {
   return (
     <MapContainer center={[45.4064, 11.8768]} zoom={13} className="h-full w-full" zoomControl={false}>
@@ -226,7 +229,7 @@ export default function ElectionMap({
         onSectionClick={onSectionClick}
         aggA={aggA} aggB={aggB}
         comparisonMode={comparisonMode} maxVoti={maxVoti} rawDeltaMap={rawDeltaMap}
-        maxAbsRaw={maxAbsRaw}
+        maxAbsRaw={maxAbsRaw} isMobile={isMobile}
       />
     </MapContainer>
   );

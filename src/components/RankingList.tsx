@@ -68,7 +68,7 @@ export default function RankingList({ aggA, aggB, totalA, totalB, comparisonMode
   const fmtRaw = (v: number) => `${v > 0 ? "+" : ""}${v.toLocaleString("it-IT")}`;
 
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div className="min-h-0 flex-1 overflow-y-auto">
       <button
         type="button"
         onClick={() => setCollapsed(!collapsed)}

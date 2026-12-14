@@ -48,9 +48,10 @@ Il referendum 2026 è stato rimosso da tutti i dati.
 
 ```
 data/        motore Python, CSV sorgente, config.json
-public/      CSV canonico + geojson caricati all'avvio
+public/      CSV canonico + geojson, manifest.json, sw.js, icons/
 src/
-  pages/Index.tsx            stato globale + URL params
+  pages/Index.tsx            stato globale + URL params + layout responsive
+  hooks/use-mobile.tsx       rilevamento breakpoint mobile (768px)
   hooks/useElectionData.ts   caricamento e aggregazioni
   components/                mappa, sidebar, classifica, timeline, ricerca indirizzi
   lib/                       aggregazioni pure, formattazione, export CSV, URL params
@@ -62,4 +63,5 @@ src/
 
 - Nessuna `.env` né API key: i tile della mappa sono OpenStreetMap pubblici.
 - Stato dei filtri persistito nell'URL, quindi i link sono condivisibili.
+- **Mobile/PWA**: sotto i 768px la sidebar diventa un drawer, il pannello destro un bottom sheet, la mappa occupa tutto lo schermo (zoom in basso a destra, legenda in basso a sinistra) con safe-area per notch. `manifest.json` + `sw.js` rendono l'app installabile; il service worker si registra solo in produzione e non mette in cache i tile OSM.
 - Vedi `MEMORY.md` per la storia del progetto e il lavoro pendente.

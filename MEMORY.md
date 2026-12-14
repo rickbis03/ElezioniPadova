@@ -137,7 +137,9 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 
 ## Piano Mobile (Opzione A — Layout responsive + PWA)
 
-### Stato attuale su mobile
+> **Implementato il 14/12/2026** — dettagli in fondo. Quanto segue era lo stato di partenza.
+
+### Stato di partenza su mobile (pre-implementazione)
 - Layout 3 colonne fisse: sidebar `w-72` + main flex-1 + aside `w-80` → overflow nascosto, sidebar e aside irraggiungibili
 - Nessuna responsive class, nessun hamburger menu, nessun drawer
 - Hover events su mappa (mouseover/mouseout) non funzionano su touch
@@ -177,10 +179,10 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - `src/components/RankingList.tsx` — containment per bottom sheet
 - `src/components/SectionHistoryChart.tsx` — containment per bottom sheet
 - `src/index.css` — safe-area, transitions, mobile overrides
-- Nuovi: `src/hooks/useMediaQuery.ts`, `public/manifest.json`, `public/sw.js`
+- Hook riutilizzato: `src/hooks/use-mobile.tsx` (nessun `useMediaQuery` nuovo). Nuovi: `public/manifest.json`, `public/sw.js`, `public/icons/*.png`
 
 ## Lavoro pendente (aggiornato 14/12/2026)
-1. **Piano Mobile** (vedi sopra) — non iniziato: zero classi responsive, nessun drawer/bottom sheet/PWA. Esiste già `src/hooks/use-mobile.tsx` (shadcn, inutilizzato) da riadattare.
+1. **Piano Mobile** — fatto il 14/12/2026 (drawer, bottom sheet, touch, safe-area, PWA). Vedi sezione dedicata in fondo.
 2. **Git + deploy** — fatto: commit `0b304e0` su `main`, repo pubblico `rickbis03/ElezioniPadova`, Pages attivo con `build_type=workflow`. URL https://rickbis03.github.io/ElezioniPadova/ verificato HTTP 200; workflow `Deploy to GitHub Pages` completato (build 1m14s + deploy 9s). Nota: GitHub avvisa che Node 20 è deprecato e le action vengono forzate su Node 24 (warning benigno, da aggiornare in `deploy.yml` se serve).
 3. Opt: code-splitting (chunk JS 523 KB > soglia warning Vite), rewrite README se serve.
 
@@ -189,9 +191,17 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - Verifica: lint 0 errori (3 warning react-refresh pre-esistenti), typecheck OK, 24/24 test, build OK (523 KB JS).
 - Dev server locale su http://localhost:8080.
 
+## Sessione 14/12/2026 — Piano Mobile + PWA
+- `Index.tsx`: root `h-[100dvh]`; sidebar drawer (<768px) con overlay scuro e pulsante X; aside bottom sheet con drag handle e auto-apertura alla selezione; barra mobile con hamburger e toggle "Classifica/Sez. N".
+- `AppSidebar.tsx`: `h-full`, `onClose`, header con safe-area top e X su mobile.
+- `ElectionMap.tsx`: prop `isMobile`; zoom spostato in basso a destra e legenda in basso a sinistra su mobile; hover disabilitato quando `(hover: hover)` è falso; padding fitBounds ridotto. Tap gestito dal click Leaflet esistente.
+- `index.css`: safe-area, touch target 36px per zoom, legenda compatta, tooltip max-width 200px.
+- PWA: `public/manifest.json` con path relativi (funziona in dev `/` e prod `/ElezioniPadova/`), icone PNG 192/512/apple-touch generate con Pillow, `public/sw.js` (cache-first asset, network-first navigazioni, stale-while-revalidate per CSV/geojson, mai cache di tile OSM o sw.js), registrato in `main.tsx` solo se `import.meta.env.PROD`.
+- Verifica: lint 0 errori (3 warning noti), typecheck OK, 24/24 test, build OK (526 KB JS, 48 KB CSS); `%BASE_URL%` correttamente sostituito in `dist/index.html`.
+
 ## Note operative
 - `node_modules` presente (build offline ok).
 - pandas 3.0.6 installato globalmente (serve per `motore.py`).
 - Porto 8080 a volte occupato da altro Vite → dev parte su 8081.
 - Nessun `.env`/API key nel progetto.
-- Build output: ~523 KB JS (gzipped ~163 KB), ~39 KB CSS.
+- Build output: ~526 KB JS (gzipped ~164 KB), ~48 KB CSS.

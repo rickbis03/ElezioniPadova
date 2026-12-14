@@ -1,10 +1,11 @@
-import { useState, useCallback } from "react";
-import { AlertCircle, MousePointerClick, RotateCcw } from "lucide-react";
+import { useState, useCallback, useEffect } from "react";
+import { AlertCircle, Menu, ListOrdered, MousePointerClick, RotateCcw } from "lucide-react";
 import AppSidebar from "@/components/AppSidebar";
 import ElectionMap from "@/components/ElectionMap";
 import RankingList from "@/components/RankingList";
 import SectionHistoryChart from "@/components/SectionHistoryChart";
 import { useElectionData } from "@/hooks/useElectionData";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { useUrlParams } from "@/lib/urlParams";
 import type { FilterSet } from "@/types/election";
 import { cleanInt } from "@/lib/formatText";
@@ -30,6 +31,9 @@ export default function Index() {
   });
   const [comparisonMode, setComparisonMode] = useState(urlParams.cmp === "1");
   const [selectedSection, setSelectedSection] = useState<number | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [asideOpen, setAsideOpen] = useState(false);
+  const isMobile = useIsMobile();
 
   const {
     data, setData, geoData, loading, error,
@@ -41,8 +45,14 @@ export default function Index() {
   const qVal = quartiere === "__all__" ? "" : quartiere;
 
   const handleSectionClick = useCallback((sez: number) => {
-    setSelectedSection(sez === 0 ? null : sez);
-  }, []);
+    const next = sez === 0 ? null : sez;
+    setSelectedSection(next);
+    if (next !== null && isMobile) setAsideOpen(true);
+  }, [isMobile]);
+
+  useEffect(() => {
+    if (isMobile && selectedSection !== null) setAsideOpen(true);
+  }, [isMobile, selectedSection]);
 
   const updateQuartiere = useCallback((v: string) => {
     setQuartiere(v);
@@ -76,7 +86,7 @@ export default function Index() {
 
   if (error) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-background p-6">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-background p-6">
         <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 text-center shadow-md">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
             <AlertCircle className="h-6 w-6" />
@@ -97,24 +107,40 @@ export default function Index() {
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
-      <AppSidebar
-        data={data}
-        onDataLoad={setData}
-        quartiere={quartiere}
-        onQuartiereChange={updateQuartiere}
-        filterA={filterA}
-        onFilterAChange={updateFilterA}
-        filterB={filterB}
-        onFilterBChange={updateFilterB}
-        comparisonMode={comparisonMode}
-        onComparisonModeChange={updateComparison}
-        totalA={scopeTotalA}
-        totalB={scopeTotalB}
-        quartiereLabel={scopeLabel}
-      />
+    <div className="relative flex h-[100dvh] w-full overflow-hidden bg-background">
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Chiudi menu filtri"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] md:hidden"
+        />
+      )}
 
-      <main className="relative flex-1">
+      <div
+        className={`fixed bottom-0 left-0 top-0 z-50 w-72 max-w-[85vw] shrink-0 transform shadow-xl transition-transform duration-300 ease-out md:static md:z-auto md:w-72 md:max-w-none md:translate-x-0 md:shadow-none ${
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <AppSidebar
+          data={data}
+          onDataLoad={setData}
+          quartiere={quartiere}
+          onQuartiereChange={updateQuartiere}
+          filterA={filterA}
+          onFilterAChange={updateFilterA}
+          filterB={filterB}
+          onFilterBChange={updateFilterB}
+          comparisonMode={comparisonMode}
+          onComparisonModeChange={updateComparison}
+          totalA={scopeTotalA}
+          totalB={scopeTotalB}
+          quartiereLabel={scopeLabel}
+          onClose={() => setSidebarOpen(false)}
+        />
+      </div>
+
+      <main className="relative min-w-0 flex-1">
         {loading ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6">
             <div className="h-10 w-10 animate-spin rounded-full border-[3px] border-primary/20 border-t-primary" />
@@ -138,12 +164,45 @@ export default function Index() {
             maxVoti={maxVoti}
             rawDeltaMap={rawDeltaMap}
             maxAbsRaw={maxAbsRaw}
+            isMobile={isMobile}
           />
         )}
+
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-start justify-between gap-2 p-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:hidden">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Apri menu filtri"
+            className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card/95 text-foreground shadow-md backdrop-blur transition-colors hover:bg-accent"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setAsideOpen(true)}
+            className="pointer-events-auto flex h-11 items-center gap-2 rounded-xl border border-border bg-card/95 px-4 text-sm font-semibold text-foreground shadow-md backdrop-blur transition-colors hover:bg-accent"
+          >
+            <ListOrdered className="h-4 w-4" />
+            {selectedSection ? `Sez. ${cleanInt(selectedSection)}` : "Classifica"}
+          </button>
+        </div>
       </main>
 
-      <aside className="flex h-screen w-80 shrink-0 flex-col border-l border-border bg-card">
-        <div className="max-h-[55%] shrink-0 overflow-y-auto">
+      <aside
+        className={`fixed inset-x-0 bottom-0 z-50 flex max-h-[78dvh] flex-col rounded-t-2xl border-t border-border bg-card shadow-[0_-8px_30px_rgba(15,23,42,0.15)] transition-transform duration-300 ease-out md:static md:z-auto md:h-screen md:max-h-none md:w-80 md:translate-y-0 md:rounded-none md:border-l md:border-t-0 md:shadow-none pb-[env(safe-area-inset-bottom)] md:pb-0 ${
+          asideOpen ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => setAsideOpen(false)}
+          aria-label="Chiudi pannello"
+          className="flex w-full shrink-0 items-center justify-center py-3 md:hidden"
+        >
+          <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
+        </button>
+
+        <div className="max-h-[55%] min-h-0 shrink-0 overflow-y-auto">
           {selectedSection && data.length > 0 ? (
             <SectionHistoryChart
               key={selectedSection}

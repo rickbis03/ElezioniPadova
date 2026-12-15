@@ -6,8 +6,9 @@ describe("normalizzaOpzione", () => {
     expect(normalizzaOpzione("PARTITO DEMOCRATICO")).toBe("Partito Democratico");
     expect(normalizzaOpzione("BEAN_PIETRO")).toBe("Bean Pietro");
     expect(normalizzaOpzione("PIETRO_BEAN")).toBe("Bean Pietro");
-    expect(normalizzaOpzione("20) MICALIZZI")).toBe("Micalizzi Andrea");
-    expect(normalizzaOpzione("08) BRESSA")).toBe("Bressa Antonio");
+    expect(normalizzaOpzione("20) MICALIZZI")).toBe("Micalizzi");
+    expect(normalizzaOpzione("08) BRESSA")).toBe("Bressa");
+    expect(normalizzaOpzione("25) PIVA")).toBe("Piva");
     expect(normalizzaOpzione("STEFANO_ARTUSO")).toBe("Artuso Stefano");
     expect(normalizzaOpzione("03) BENETAZZO")).toBe("Benetazzo");
   });

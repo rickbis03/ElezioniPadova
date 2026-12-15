@@ -78,6 +78,12 @@ unresolved = []
 for raw in raws:
     if raw == "PARTITO DEMOCRATICO":
         continue
+    # 2017: il sorgente ha solo il cognome con numero (es. "25) PIVA").
+    # Non inventare il nome completo prendendolo da altre elezioni.
+    if re.match(r"^\d+\)", raw):
+        alias[raw] = title(raw)
+        unresolved.append((raw, alias[raw]))
+        continue
     b = base(raw)
     if b in canonical:
         alias[raw] = canonical[b]

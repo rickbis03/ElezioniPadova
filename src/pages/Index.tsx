@@ -38,7 +38,7 @@ export default function Index() {
   const {
     data, setData, geoData, loading, error,
     aggA, aggB, totalA, totalB, maxVoti,
-    rawDeltaMap, maxAbsRaw,
+    rawDeltaMap, topCandidates, maxAbsRaw,
     totalFilteredA, totalFilteredB,
   } = useElectionData(filterA, filterB, quartiere, comparisonMode);
 
@@ -236,7 +236,7 @@ export default function Index() {
                 {comparisonMode ? "Ordinate per differenza assoluta" : "Ordinate per voti"}
               </p>
             </div>
-            <RankingList aggA={aggA} aggB={aggB} totalA={totalA} totalB={totalB} comparisonMode={comparisonMode} dataLength={data.length} filterA={filterA} filterB={filterB} selectedSezione={selectedSection} onSectionSelect={handleSectionClick} />
+            <RankingList aggA={aggA} aggB={aggB} totalA={totalA} totalB={totalB} comparisonMode={comparisonMode} dataLength={data.length} filterA={filterA} filterB={filterB} selectedSezione={selectedSection} onSectionSelect={handleSectionClick} topCandidates={topCandidates} />
           </>
         )}
       </aside>

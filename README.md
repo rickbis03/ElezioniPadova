@@ -67,4 +67,5 @@ src/
 - Stato dei filtri persistito nell'URL, quindi i link sono condivisibili.
 - **Mobile/PWA**: sotto i 768px la sidebar diventa un drawer, il pannello destro un bottom sheet, la mappa occupa tutto lo schermo (zoom in basso a destra, legenda in basso a sinistra) con safe-area per notch. `manifest.json` + `sw.js` rendono l'app installabile; il service worker si registra solo in produzione e non mette in cache i tile OSM.
 - **Bundle**: `vite.config.ts` separa Leaflet, Radix, React e PapaParse in chunk dedicati (`manualChunks`): nessun file JS supera più la soglia di warning di Vite.
+- **Classifica**: ogni riga mostra già il candidato più votato della sezione (e i suoi voti), scelto dall'elezione con preferenze dello stesso anno del filtro corrente, altrimenti dalla più recente.
 - Vedi `MEMORY.md` per la storia del progetto e il lavoro pendente.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
-import type { FilterSet, AggregatedSection } from "@/types/election";
+import type { FilterSet, AggregatedSection, TopCandidate } from "@/types/election";
 import { formatLabel, cleanInt, extractYear } from "@/lib/formatText";
 
 interface Props {
@@ -14,9 +14,10 @@ interface Props {
   filterB: FilterSet;
   selectedSezione: number | null;
   onSectionSelect: (sezione: number) => void;
+  topCandidates: Map<number, TopCandidate>;
 }
 
-export default function RankingList({ aggA, aggB, totalA, totalB, comparisonMode, dataLength, filterA, filterB, selectedSezione, onSectionSelect }: Props) {
+export default function RankingList({ aggA, aggB, totalA, totalB, comparisonMode, dataLength, filterA, filterB, selectedSezione, onSectionSelect, topCandidates }: Props) {
   const [collapsed, setCollapsed] = useState(false);
   const rowRefs = useRef(new Map<number, HTMLDivElement>());
 
@@ -104,6 +105,10 @@ export default function RankingList({ aggA, aggB, totalA, totalB, comparisonMode
             const isPositive = barValue >= 0;
             const primary = comparisonMode ? fmtRaw(r.rawDelta) : r.votiA.toLocaleString("it-IT");
             const isSelected = selectedSezione === r.sezione;
+            const top = topCandidates.get(r.sezione);
+            const etichettaOpzione = top
+              ? `${top.nome} (${top.voti.toLocaleString("it-IT")})`
+              : r.opzione;
 
             return (
               <div
@@ -133,8 +138,13 @@ export default function RankingList({ aggA, aggB, totalA, totalB, comparisonMode
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
                     <span className="truncate text-sm font-semibold text-foreground">Sez. {cleanInt(r.sezione)}</span>
                     <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">Quartiere {cleanInt(r.quartiere)}</span>
-                    {!comparisonMode && r.opzione && (
-                      <span className="truncate text-[11px] text-muted-foreground">· {formatLabel(r.opzione)}</span>
+                    {!comparisonMode && etichettaOpzione && (
+                      <span
+                        className="truncate text-[11px] text-muted-foreground"
+                        title={top ? `Candidato più votato (${top.elezione}): ${top.nome} — ${top.voti.toLocaleString("it-IT")} voti` : undefined}
+                      >
+                        · {formatLabel(etichettaOpzione)}
+                      </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

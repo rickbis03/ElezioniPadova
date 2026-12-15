@@ -3,6 +3,7 @@ import type { ElectionRow } from "@/types/election";
 import {
   aggregateBySezione,
   aggregateTotalBySezione,
+  computeTopCandidates,
   getColor,
   hexLerp,
   getDivergingColor,
@@ -20,6 +21,34 @@ function makeRow(overrides: Partial<ElectionRow> = {}): ElectionRow {
     ...overrides,
   };
 }
+
+describe("computeTopCandidates", () => {
+  it("sceglie l'elezione con preferenze dello stesso anno del filtro", () => {
+    const data = [
+      makeRow({ sezione: 1, tipoElezione: "Pref. Comunali 2022", opzioneVotata: "Bressa Antonio", votiTotali: 120 }),
+      makeRow({ sezione: 1, tipoElezione: "Pref. Comunali 2022", opzioneVotata: "Bean Pietro", votiTotali: 200 }),
+      makeRow({ sezione: 1, tipoElezione: "Pref. Regionali 2025", opzioneVotata: "Micalizzi Andrea", votiTotali: 400 }),
+    ];
+    const top = computeTopCandidates(data, "Comunali 2022");
+    expect(top.get(1)).toEqual({
+      nome: "Bean Pietro",
+      voti: 200,
+      elezione: "Pref. Comunali 2022",
+    });
+  });
+
+  it("usa l'elezione più recente se il filtro non ha preferenze dello stesso anno", () => {
+    const data = [
+      makeRow({ sezione: 2, tipoElezione: "Pref. Comunali 2017", opzioneVotata: "Bressa Antonio", votiTotali: 90 }),
+      makeRow({ sezione: 2, tipoElezione: "Pref. Regionali 2025", opzioneVotata: "Micalizzi Andrea", votiTotali: 300 }),
+    ];
+    expect(computeTopCandidates(data, "Regionali 2020").get(2)?.nome).toBe("Micalizzi Andrea");
+  });
+
+  it("restituisce una mappa vuota senza elezioni con preferenze", () => {
+    expect(computeTopCandidates([makeRow()], "Comunali 2022").size).toBe(0);
+  });
+});
 
 describe("aggregateBySezione", () => {
   it("aggrega voti per sezione", () => {

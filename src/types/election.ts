@@ -18,6 +18,12 @@ export interface AggregatedSection {
   opzione: string;
 }
 
+export interface TopCandidate {
+  nome: string;
+  voti: number;
+  elezione: string;
+}
+
 export interface ElectionDataHook {
   data: ElectionRow[];
   geoData: GeoJSON.FeatureCollection | null;
@@ -32,6 +38,7 @@ export interface ElectionDataHook {
   pctDeltaMap: Map<number, number>;
   maxAbsRaw: number;
   maxAbsPct: number;
+  topCandidates: Map<number, TopCandidate>;
   filteredData: (filter: FilterSet) => ElectionRow[];
   totalFilteredA: number;
   totalFilteredB: number;

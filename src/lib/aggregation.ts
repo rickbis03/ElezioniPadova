@@ -1,4 +1,38 @@
-import type { ElectionRow, FilterSet, AggregatedSection } from "@/types/election";
+import type { ElectionRow, FilterSet, AggregatedSection, TopCandidate } from "@/types/election";
+import { extractYear } from "@/lib/formatText";
+
+/**
+ * Per ogni sezione trova il candidato più votato.
+ * Usa l'elezione con preferenze dello stesso anno del filtro corrente,
+ * altrimenti la più recente disponibile.
+ */
+export function computeTopCandidates(
+  data: ElectionRow[],
+  tipoElezione: string
+): Map<number, TopCandidate> {
+  const elezioni = [...new Set(
+    data.filter((r) => r.tipoElezione.startsWith("Pref.")).map((r) => r.tipoElezione)
+  )];
+  if (elezioni.length === 0) return new Map();
+
+  const anno = extractYear(tipoElezione);
+  const elezione = elezioni.find((e) => extractYear(e) === anno)
+    ?? [...elezioni].sort((a, b) => extractYear(b) - extractYear(a))[0];
+
+  const map = new Map<number, TopCandidate>();
+  for (const r of data) {
+    if (r.tipoElezione !== elezione) continue;
+    const ex = map.get(r.sezione);
+    if (
+      !ex ||
+      r.votiTotali > ex.voti ||
+      (r.votiTotali === ex.voti && r.opzioneVotata.localeCompare(ex.nome) < 0)
+    ) {
+      map.set(r.sezione, { nome: r.opzioneVotata, voti: r.votiTotali, elezione });
+    }
+  }
+  return map;
+}
 
 export function aggregateBySezione(
   data: ElectionRow[],

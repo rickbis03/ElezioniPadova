@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import type { ElectionRow, FilterSet } from "@/types/election";
 import { extractYear } from "@/lib/formatText";
-import { aggregateBySezione, aggregateTotalBySezione, filterData } from "@/lib/aggregation";
+import { aggregateBySezione, aggregateTotalBySezione, filterData, computeTopCandidates } from "@/lib/aggregation";
 
 export function useElectionData(
   filterA: FilterSet,
@@ -106,6 +106,11 @@ export function useElectionData(
     return m || 1;
   }, [pctDeltaMap]);
 
+  const topCandidates = useMemo(
+    () => computeTopCandidates(data, filterA.tipoElezione),
+    [data, filterA.tipoElezione]
+  );
+
   const filteredData = useMemo(
     () => (filter: FilterSet) => filterData(data, filter, quartiere),
     [data, quartiere]
@@ -127,6 +132,7 @@ export function useElectionData(
     maxVoti,
     rawDeltaMap,
     pctDeltaMap,
+    topCandidates,
     maxAbsRaw,
     maxAbsPct,
     filteredData,

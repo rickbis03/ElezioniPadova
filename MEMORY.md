@@ -215,6 +215,11 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - Nuovo test `src/test/formatText.test.ts`: 27/27 test totali. Build OK, index JS 113 KB.
 - **Fix cache SW**: il CSV live era già pulito ma la PWA mostrava ancora i vecchi nomi con numeri: `sw.js` usava stale-while-revalidate per `.csv`/`.geojson` e serviva la copia vecchia al primo caricamento. Versione cache → `elezioni-padova-v2` e dati in network-first. Se ricompaiono vecchi valori, è sempre colpa della cache: prima sospettare il SW, non i dati.
 
+## Sessione 15/12/2026 — candidato più votato nella classifica
+- `computeTopCandidates(data, tipoElezione)` in `aggregation.ts`: per sezione restituisce `{nome, voti, elezione}` dell'elezione con preferenze dello stesso anno del filtro A (altrimenti la più recente, es. Pref. Regionali 2025). `TopCandidate` tipo condiviso in `types/election.ts`.
+- `useElectionData` espone `topCandidates`; `RankingList` mostra `· Nome Cognome (voti)` al posto del solo partito, con `title` che indica l'elezione. Se non ci sono preferenze, ricade sull'opzione aggregata.
+- Test: 30/30 (3 nuovi in `aggregation.test.ts`). Verificato in Chrome headless: 98 righe con pattern "· Nome Cognome (voti)". Build OK, index JS 114 KB.
+
 ## Note operative
 - `node_modules` presente (build offline ok).
 - pandas 3.0.6 installato globalmente (serve per `motore.py`).

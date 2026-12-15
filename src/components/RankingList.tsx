@@ -132,7 +132,7 @@ export default function RankingList({ aggA, aggB, totalA, totalB, comparisonMode
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-semibold tabular-nums text-muted-foreground">{i + 1}</span>
                     <span className="truncate text-sm font-semibold text-foreground">Sez. {cleanInt(r.sezione)}</span>
-                    <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">Q{cleanInt(r.quartiere)}</span>
+                    <span className="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">Quartiere {cleanInt(r.quartiere)}</span>
                     {!comparisonMode && r.opzione && (
                       <span className="truncate text-[11px] text-muted-foreground">· {formatLabel(r.opzione)}</span>
                     )}

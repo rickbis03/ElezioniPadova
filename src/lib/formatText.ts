@@ -1,3 +1,28 @@
+import { ALIAS_OPZIONI, PARTITO_CANONICO } from "@/lib/aliasCandidati";
+
+/**
+ * Porta una variante storica di candidato/partito alla dicitura canonica.
+ * Usata per i parametri URL e per i CSV caricati dall'utente: i dati canonici
+ * in `public/database_sezioni_chirurgico.csv` sono già normalizzati dal motore.
+ */
+export function normalizzaOpzione(raw: string): string {
+  if (!raw) return "";
+  const chiave = raw
+    .replace(/^\d+\)\s*/, "")
+    .replace(/_/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+  if (chiave === PARTITO_CANONICO.toUpperCase()) return PARTITO_CANONICO;
+  return ALIAS_OPZIONI[chiave] ?? formatLabel(raw);
+}
+
+/** Dicitura uniforme per il quartiere nei tooltip e nei pannelli. */
+export function quartiereLabel(quartiere: number | string): string {
+  const n = Math.round(parseFloat(String(quartiere).trim()) || 0);
+  return `Quartiere ${cleanInt(n)}`;
+}
+
 /**
  * Global text formatter: removes underscores, applies Title Case.
  * Preserves short all-caps abbreviations (e.g. "PD" stays "PD", "VOTI_SI" → "Voti SI").

@@ -15,7 +15,7 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - Nessun `.env`/API key nel progetto; `.gitignore` copre `.env`, `__pycache__`, `dist`.
 
 ## Struttura (tutto in `C:\Users\rosse\Desktop\progetti\Elezioni\ElezioniPadova`)
-- `data/` → motore Python (`motore.py`) + CSV sorgente + `config.json` + `database_pulito.csv`, `mappatura_sezioni.csv`.
+- `data/` → motore Python (`motore.py`, `normalizza.py`, `nomi_candidati.json`, `genera_alias.py`, `test_normalizza.py`) + CSV sorgente + `config.json` + `database_pulito.csv`, `mappatura_sezioni.csv`.
   - `motore.py` legge i sorgenti da `data/` e scrive in `public/database_sezioni_chirurgico.csv` (unica fonte di verità).
   - `config.json` configura percorsi e file da processare (dichiarativo).
 - `public/` → `database_sezioni_chirurgico.csv` (canonico, caricato all'avvio) + `mappa_sezioni.geojson` + `.nojekyll`.
@@ -205,6 +205,14 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - `vite.config.ts`: `build.rollupOptions.output.manualChunks` separa `leaflet` (include react-leaflet/@react-leaflet), `@radix-ui`, React/ReactDOM/Router/scheduler in `react-vendor`, `papaparse`. Nessun catch-all `vendor`: generava un ciclo `vendor -> react-vendor -> vendor`.
 - Build senza warning (>500 KB e circolari). Verificato a runtime con Chrome headless su build servita sotto `/ElezioniPadova/`: tutti gli asset 200, DOM con mappa/classifica/dati caricati.
 - `public/sw.js` funziona invariato: i nuovi chunk hashed vengono cache-first al primo caricamento.
+
+## Sessione 15/12/2026 — normalizzazione nomi e diciture
+- Problema: `Opzione Votata` aveva 83 valori distinti per gli stessi candidati (2017 `NN) COGNOME`, 2022 `COGNOME_NOME`, 2020 `NOME_COGNOME`, 2025 `COGNOME   NOME`; più `PARTITO DEMOCRATICO` maiuscolo).
+- `data/nomi_candidati.json`: 82 alias generati da `genera_alias.py` (2022/2025) + 8 override espliciti (nomi invertiti 2020, `02) BARZON VINANTE`). 22 cognomi del 2017 non hanno nome completo altrove → restano cognome solo normalizzato (es. `Benetazzo`).
+- `data/normalizza.py`: `normalizza_opzione`, `normalizza_quartiere`, `quartiere_label`; usato da `motore.py` e da `data/test_normalizza.py` (16 asserzioni OK).
+- CSV rigenerato: **7907 righe**, **70 valori distinti** (69 nomi + Partito Democratico), colonna `QUARTIERE_LABEL` aggiunta. `QUARTIERE` resta numerico: fondamentale non rompere parseInt/parseFloat in filtri, URL, mappa, export, test.
+- `src/lib/aliasCandidati.ts` generato dal JSON (81 chiavi normalizzate); `formatText.ts` esporta `normalizzaOpzione` (usata per URL params e CSV uploadati) e `quartiereLabel`. UIC: badge classifica e tooltip mappa usano "Quartiere N".
+- Nuovo test `src/test/formatText.test.ts`: 27/27 test totali. Build OK, index JS 113 KB.
 
 ## Note operative
 - `node_modules` presente (build offline ok).

@@ -265,7 +265,7 @@ export default function SectionHistoryChart({ data, sezione, filterA, filterB, c
     const label = filterA.partito ? formatLabel(filterA.partito) : (filterA.tipoElezione ? formatLabel(filterA.tipoElezione) : "Totale sezione");
     return (
       <div className="border-b border-border">
-        <SectionHeader sezione={sezione} subtitle={`Q${sectionQuartiere} · ${label}`} onClose={onClose} />
+        <SectionHeader sezione={sezione} subtitle={`Quartiere ${sectionQuartiere} · ${label}`} onClose={onClose} />
         <div className="px-4 pt-3">
           <CollapseHeader label="Confronto" count={2} collapsed={collapsedStats} onToggle={() => setCollapsedStats(!collapsedStats)} />
           {!collapsedStats && (
@@ -304,7 +304,7 @@ export default function SectionHistoryChart({ data, sezione, filterA, filterB, c
     const pct = totalInSection > 0 ? (totalVotes / totalInSection) * 100 : 0;
     return (
       <div className="border-b border-border">
-        <SectionHeader sezione={sezione} subtitle={`Q${sectionQuartiere} · ${formatLabel(filterA.partito)}`} onClose={onClose} />
+        <SectionHeader sezione={sezione} subtitle={`Quartiere ${sectionQuartiere} · ${formatLabel(filterA.partito)}`} onClose={onClose} />
         <div className="p-6 text-center">
           <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Voti</p>
           <p className="text-3xl font-bold tabular-nums text-foreground">{totalVotes.toLocaleString("it-IT")}</p>
@@ -319,7 +319,7 @@ export default function SectionHistoryChart({ data, sezione, filterA, filterB, c
     <div className="border-b border-border">
       <SectionHeader
         sezione={sezione}
-        subtitle={`Q${sectionQuartiere} · ${filterA.tipoElezione ? formatLabel(filterA.tipoElezione) : "Tutte le elezioni"} — Candidati`}
+        subtitle={`Quartiere ${sectionQuartiere} · ${filterA.tipoElezione ? formatLabel(filterA.tipoElezione) : "Tutte le elezioni"} — Candidati`}
         onClose={onClose}
       />
       <div className="px-4 pt-3">

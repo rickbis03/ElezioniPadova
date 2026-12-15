@@ -32,8 +32,10 @@ cd data && python motore.py
 
 Legge i CSV sorgente in `data/` (configurati in `data/config.json`), li normalizza e scrive l'unica fonte di verità usata dall'app:
 
-- `public/database_sezioni_chirurgico.csv` — colonne `SEZIONE, Voti Totali, Opzione Votata, Tipo Elezione, QUARTIERE`
+- `public/database_sezioni_chirurgico.csv` — colonne `SEZIONE, Voti Totali, Opzione Votata, Tipo Elezione, QUARTIERE, QUARTIERE_LABEL`
 - `public/mappa_sezioni.geojson` — confini delle sezioni (già presente, non rigenerato dal motore)
+
+I nomi dei candidati sono uniformati dal modulo `data/normalizza.py` secondo il registro `data/nomi_candidati.json` (alias generati dai sorgenti 2022/2025 + override per i casi ambigui): formato canonico `Cognome Nome`, `Partito Democratico`, etichette `Quartiere N`. `QUARTIERE` resta numerico per filtri/URL/mappa, `QUARTIERE_LABEL` contiene la dicitura. Test: `python data/test_normalizza.py`.
 
 Il referendum 2026 è stato rimosso da tutti i dati.
 

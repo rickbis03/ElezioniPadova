@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { ElectionRow, AggregatedSection } from "@/types/election";
-import { formatLabel } from "@/lib/formatText";
+import { formatLabel, quartiereLabel } from "@/lib/formatText";
 import { getColor, getDivergingColor } from "@/lib/aggregation";
 
 interface Props {
@@ -194,12 +194,12 @@ function MapEffects({
         const rawColor = raw > 0 ? "#2563eb" : raw < 0 ? "#dc2626" : "#6b7280";
         const rawArrow = raw > 0 ? "▲" : raw < 0 ? "▼" : "–";
         tooltipHtml = `<div class="map-tooltip-title">Sezione ${sez}</div>
-          <div class="map-tooltip-row">Quartiere: <b>${infoA2?.quartiere ?? "?"}</b></div>
+          <div class="map-tooltip-row"><b>${quartiereLabel(infoA2?.quartiere ?? 0)}</b></div>
           <div class="map-tooltip-row">A: <b>${vA.toLocaleString("it-IT")}</b> · B: <b>${vB.toLocaleString("it-IT")}</b></div>
           <div class="map-tooltip-row">Differenza voti: <b style="color:${rawColor}">${rawArrow} ${raw > 0 ? "+" : ""}${raw.toLocaleString("it-IT")}</b></div>`;
       } else {
         tooltipHtml = `<div class="map-tooltip-title">Sezione ${sez}</div>
-          <div class="map-tooltip-row">Quartiere: <b>${infoA2?.quartiere ?? "?"}</b></div>
+          <div class="map-tooltip-row"><b>${quartiereLabel(infoA2?.quartiere ?? 0)}</b></div>
           <div class="map-tooltip-row">Opzione: <b>${formatLabel(infoA2?.opzione ?? "-")}</b></div>
           <div class="map-tooltip-row">Voti: <b>${(infoA2?.voti ?? 0).toLocaleString("it-IT")}</b></div>`;
       }

@@ -3,6 +3,8 @@ import os
 import json
 import logging
 
+import normalizza
+
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger("motore")
 
@@ -69,7 +71,7 @@ for file_name, info in CONFIG["files"].items():
             if 'PARTITO DEMOCRATICO' in df.columns:
                 temp = df[['SEZIONE', 'PARTITO DEMOCRATICO']].copy()
                 temp.rename(columns={'PARTITO DEMOCRATICO': 'Voti Totali'}, inplace=True)
-                temp['Opzione Votata'] = 'PARTITO DEMOCRATICO'
+                temp['Opzione Votata'] = normalizza.normalizza_opzione('PARTITO DEMOCRATICO')
                 temp['Tipo Elezione'] = info['elezione']
                 tutti_i_dati.append(temp)
                 logger.info("  [OK] %s (%d righe)", file_name, len(temp))
@@ -77,6 +79,7 @@ for file_name, info in CONFIG["files"].items():
         elif info['tipo'] == "referendum":
             db_ref = pd.melt(df, id_vars=['SEZIONE'], value_vars=['VOTI_SI', 'VOTI_NO'],
                              var_name='Opzione Votata', value_name='Voti Totali')
+            db_ref['Opzione Votata'] = db_ref['Opzione Votata'].map(normalizza.normalizza_opzione)
             db_ref['Tipo Elezione'] = info['elezione']
             tutti_i_dati.append(db_ref)
             logger.info("  [OK] %s (%d righe)", file_name, len(db_ref))
@@ -84,7 +87,9 @@ for file_name, info in CONFIG["files"].items():
         elif info['tipo'] == "preferenze":
             if 'NOME_LISTA' in df.columns:
                 df_pd = df[df['NOME_LISTA'].str.contains('PARTITO DEMOCRATICO', na=False, case=False)].copy()
-                df_pd['Opzione Votata'] = df_pd['COGNOME_CANDIDATO'].astype(str) + " " + df_pd['NOME_CANDIDATO'].astype(str)
+                df_pd['Opzione Votata'] = (
+                    df_pd['COGNOME_CANDIDATO'].astype(str) + " " + df_pd['NOME_CANDIDATO'].astype(str)
+                ).map(normalizza.normalizza_opzione)
                 temp = df_pd[['SEZIONE', 'Opzione Votata', 'VOTI']].rename(columns={'VOTI': 'Voti Totali'})
                 temp['Tipo Elezione'] = info['elezione']
                 tutti_i_dati.append(temp)
@@ -93,6 +98,7 @@ for file_name, info in CONFIG["files"].items():
                 candidati = [c for c in df.columns if c not in COLONNE_DA_IGNORARE and "TOTALE" not in c]
                 db_pref = pd.melt(df, id_vars=['SEZIONE'], value_vars=candidati,
                                   var_name='Opzione Votata', value_name='Voti Totali')
+                db_pref['Opzione Votata'] = db_pref['Opzione Votata'].map(normalizza.normalizza_opzione)
                 db_pref['Tipo Elezione'] = info['elezione']
                 tutti_i_dati.append(db_pref)
                 logger.info("  [OK] %s (%d righe)", file_name, len(db_pref))
@@ -110,6 +116,7 @@ if tutti_i_dati:
     if nan_quartiere > 0:
         logger.warning("Righe con QUARTIERE NaN dopo merge: %d (sezioni non trovate nella mappatura)", nan_quartiere)
     df_finale['QUARTIERE'] = df_finale['QUARTIERE'].fillna(0).astype(int)
+    df_finale['QUARTIERE_LABEL'] = df_finale['QUARTIERE'].map(normalizza.quartiere_label)
 
     righe_dopo_filtro = len(df_finale)
 

@@ -8,7 +8,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import type { ElectionRow, FilterSet } from "@/types/election";
-import { formatLabel, cleanInt, sortElectionTypes } from "@/lib/formatText";
+import { formatLabel, cleanInt, sortElectionTypes, normalizzaOpzione } from "@/lib/formatText";
 import { exportCsv } from "@/lib/exportCsv";
 
 interface Props {
@@ -61,7 +61,7 @@ export default function AppSidebar({
             sezione: Math.round(parseFloat(r["SEZIONE"]?.trim() ?? "0")),
             tipoElezione: r["Tipo Elezione"]?.trim() ?? "",
             quartiere: Math.round(parseFloat(r["QUARTIERE"]?.trim() ?? "0")),
-            opzioneVotata: r["Opzione Votata"]?.trim() ?? "",
+            opzioneVotata: normalizzaOpzione(r["Opzione Votata"] ?? ""),
             votiTotali: Math.round(parseFloat(r["Voti Totali"]?.trim() ?? "0")),
           }));
           onDataLoad(rows);

@@ -8,7 +8,7 @@ import { useElectionData } from "@/hooks/useElectionData";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useUrlParams } from "@/lib/urlParams";
 import type { FilterSet } from "@/types/election";
-import { cleanInt } from "@/lib/formatText";
+import { cleanInt, normalizzaOpzione } from "@/lib/formatText";
 
 export default function Index() {
   const [urlParams, setUrlParams] = useUrlParams({
@@ -23,11 +23,11 @@ export default function Index() {
   const [quartiere, setQuartiere] = useState(urlParams.q);
   const [filterA, setFilterA] = useState<FilterSet>({
     tipoElezione: urlParams.fa,
-    partito: urlParams.pa,
+    partito: normalizzaOpzione(urlParams.pa),
   });
   const [filterB, setFilterB] = useState<FilterSet>({
     tipoElezione: urlParams.fb,
-    partito: urlParams.pb,
+    partito: normalizzaOpzione(urlParams.pb),
   });
   const [comparisonMode, setComparisonMode] = useState(urlParams.cmp === "1");
   const [selectedSection, setSelectedSection] = useState<number | null>(null);

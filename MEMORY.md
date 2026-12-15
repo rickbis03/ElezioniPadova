@@ -213,6 +213,7 @@ Dashboard web di analisi elettorale per il **Comune di Padova**, per sezione e q
 - CSV rigenerato: **7907 righe**, **70 valori distinti** (69 nomi + Partito Democratico), colonna `QUARTIERE_LABEL` aggiunta. `QUARTIERE` resta numerico: fondamentale non rompere parseInt/parseFloat in filtri, URL, mappa, export, test.
 - `src/lib/aliasCandidati.ts` generato dal JSON (81 chiavi normalizzate); `formatText.ts` esporta `normalizzaOpzione` (usata per URL params e CSV uploadati) e `quartiereLabel`. UIC: badge classifica e tooltip mappa usano "Quartiere N".
 - Nuovo test `src/test/formatText.test.ts`: 27/27 test totali. Build OK, index JS 113 KB.
+- **Fix cache SW**: il CSV live era già pulito ma la PWA mostrava ancora i vecchi nomi con numeri: `sw.js` usava stale-while-revalidate per `.csv`/`.geojson` e serviva la copia vecchia al primo caricamento. Versione cache → `elezioni-padova-v2` e dati in network-first. Se ricompaiono vecchi valori, è sempre colpa della cache: prima sospettare il SW, non i dati.
 
 ## Note operative
 - `node_modules` presente (build offline ok).

@@ -1,5 +1,5 @@
 /* Service worker — Elezioni Padova */
-const VERSION = "elezioni-padova-v1";
+const VERSION = "elezioni-padova-v2";
 const CACHE = VERSION;
 const BASE = self.registration.scope;
 
@@ -57,17 +57,6 @@ async function networkFirst(request, cache, fallback) {
   }
 }
 
-async function staleWhileRevalidate(request, cache) {
-  const cached = await cache.match(request);
-  const network = fetch(request)
-    .then((response) => {
-      if (response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => cached);
-  return cached || (await network);
-}
-
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.method !== "GET") return;
@@ -88,8 +77,9 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // I dati devono essere sempre freschi: dopo un deploy non mostrare il CSV vecchio.
   if (/\.(csv|geojson|json)$/.test(url.pathname)) {
-    event.respondWith(cachePromise.then((cache) => staleWhileRevalidate(request, cache)));
+    event.respondWith(cachePromise.then((cache) => networkFirst(request, cache)));
     return;
   }
 
